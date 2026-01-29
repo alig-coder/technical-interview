@@ -24,3 +24,5 @@ Please write at least one unit test that ensures your parsing logic is correct.
 ## Task 2: Speed Calculation
 
 Using the data you have ingested in task 1, create a route `GET /vehicles/{id}/speed` that calculates the mean average speed that a vehicle has travelled throughout its existence. Calculate the speed using the pairwise distance between locations divided by the time between locations.
+
+Please write at least one unit test as part of this task.
