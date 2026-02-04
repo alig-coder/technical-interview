@@ -21,6 +21,11 @@ You are allowed to parse the file yourself, or use one of a number of packages o
 
 Please write at least one unit test that ensures your parsing logic is correct.
 
+> [!NOTE]
+> The `output.nmea` file refers only to one vehicle, not a series of vehicles.
+> 
+> The number plate for this synthetic data is arbitrary and can be set to anything of your choice. Please ensure that you have some way of supporting multiple number plates and input files, e.g., via a command line argument.
+
 ## Task 2: Speed Calculation
 
 Using the data you have ingested in task 1, create a route `GET /vehicles/{id}/speed` that calculates the mean average speed that a vehicle has travelled throughout its existence. Calculate the speed using the pairwise distance between locations divided by the time between locations.
