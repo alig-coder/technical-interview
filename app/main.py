@@ -2,6 +2,7 @@ from fastapi import FastAPI, HTTPException
 from sqlmodel import select
 from app.db import SessionDep
 from app.models import Vehicle, Location, LocationCreate, VehicleCreate
+import math
 
 app = FastAPI()
 
@@ -39,3 +40,34 @@ def get_vehicle_locations(session: SessionDep, vehicle_id: int):
     if not vehicle:
         raise HTTPException(status_code=404, detail="Vehicle not found")
     return vehicle.locations
+
+
+@app.get("/vehicles/{vehicle_id}/speed")
+def get_vehicle_speed(vehicle_id: int, session: SessionDep):
+    vehicle = session.get(Vehicle, vehicle_id)
+    if not vehicle:
+        raise HTTPException(status_code=404, detail="Vehicle not found")
+
+    locations = session.exec(
+        select(Location).where(Location.vehicle_id == vehicle_id).order_by(Location.timestamp)
+    ).all()
+
+    if len(locations) < 2:
+        return {"average_speed_kmh": 0.0}
+
+    def euclidean(lat1, lon1, lat2, lon2):
+        dx = lat2 - lat1
+        dy = lon2 - lon1
+        return math.sqrt((dx * dx) + (dy * dy))
+
+    speeds = []
+    for i in range(1, len(locations)):
+        loc1 = locations[i-1]
+        loc2 = locations[i]
+        distance = euclidean(loc1.lat, loc1.lon, loc2.lat, loc2.lon)
+        time_hours = (loc2.timestamp - loc1.timestamp).total_seconds() / 3600
+        if time_hours > 0:
+            speeds.append(distance / time_hours)
+
+    average_speed = sum(speeds) / len(speeds) if speeds else 0.0
+    return {"average_speed_kmh": average_speed}
